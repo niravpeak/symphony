@@ -1384,11 +1384,14 @@ Enablement (extension):
 - Changes to HTTP listener settings (for example `server.port`) do not need to hot-rebind;
   restart-required behavior is conformant.
 
-#### 13.7.1 Human-Readable Dashboard (`/`)
+#### 13.7.1 Human-Readable Web UI (`/`, `/dashboard`)
 
-- Host a human-readable dashboard at `/`.
-- The returned document SHOULD depict the current state of the system (for example active sessions,
-  retry delays, token consumption, runtime totals, recent events, and health/error indicators).
+- Host a human-readable web UI at `/`.
+- When a todo application is present, `/` MAY serve that application and the operational dashboard
+  MAY move to `/dashboard`.
+- The operational dashboard document SHOULD depict the current state of the system (for example
+  active sessions, retry delays, token consumption, runtime totals, recent events, and
+  health/error indicators).
 - It is up to the implementation whether this is server-generated HTML or a client-side app that
   consumes the JSON API below.
 
