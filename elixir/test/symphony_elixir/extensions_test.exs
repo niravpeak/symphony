@@ -508,7 +508,7 @@ defmodule SymphonyElixir.ExtensionsTest do
              }
   end
 
-  test "dashboard bootstraps liveview from embedded static assets" do
+  test "todo app bootstraps liveview from embedded static assets" do
     orchestrator_name = Module.concat(__MODULE__, :AssetOrchestrator)
 
     {:ok, _pid} =
@@ -527,6 +527,16 @@ defmodule SymphonyElixir.ExtensionsTest do
 
     html = html_response(get(build_conn(), "/"), 200)
     assert html =~ ~r|/dashboard\.css\?v=[0-9a-f]{12}|
+    assert html =~ ~r|/todo\.js\?v=[0-9a-f]{12}|
+    assert html =~ "<title>Todo</title>"
+    assert html =~ "data-todo-app"
+    assert html =~ "Add a task"
+    assert html =~ "Clear completed"
+    assert html =~ "No tasks yet."
+
+    dashboard_html = html_response(get(build_conn(), "/dashboard"), 200)
+    assert dashboard_html =~ "<title>Symphony Observability</title>"
+    assert dashboard_html =~ "Operations Dashboard"
 
     assert html =~
              ~r|<link rel="icon" type="image/png" sizes="128x128" href="/favicon\.png\?v=[0-9a-f]{12}">|
@@ -548,6 +558,10 @@ defmodule SymphonyElixir.ExtensionsTest do
     assert response(favicon_conn, 200) == File.read!("priv/static/favicon.png")
     assert Plug.Conn.get_resp_header(favicon_conn, "content-type") == ["image/png; charset=utf-8"]
 
+    todo_js = response(get(build_conn(), "/todo.js"), 200)
+    assert todo_js =~ "symphony.todo.items.v1"
+    assert todo_js =~ "window.SymphonyTodoHooks"
+
     phoenix_html_js = response(get(build_conn(), "/vendor/phoenix_html/phoenix_html.js"), 200)
     assert phoenix_html_js =~ "phoenix.link.click"
 
@@ -558,6 +572,23 @@ defmodule SymphonyElixir.ExtensionsTest do
       response(get(build_conn(), "/vendor/phoenix_live_view/phoenix_live_view.js"), 200)
 
     assert live_view_js =~ "var LiveView = (() => {"
+  end
+
+  test "todo liveview renders the root todo application" do
+    start_test_endpoint(
+      orchestrator: Module.concat(__MODULE__, :TodoRootOrchestrator),
+      snapshot_timeout_ms: 5
+    )
+
+    {:ok, _view, html} = live(build_conn(), "/")
+
+    assert html =~ "data-todo-app"
+    assert html =~ "Today"
+    assert html =~ "All"
+    assert html =~ "Active"
+    assert html =~ "Done"
+    assert html =~ "Enter a task before adding it."
+    refute html =~ "Operations Dashboard"
   end
 
   test "dashboard liveview renders and refreshes over pubsub" do
@@ -578,7 +609,7 @@ defmodule SymphonyElixir.ExtensionsTest do
 
     start_test_endpoint(orchestrator: orchestrator_name, snapshot_timeout_ms: 50)
 
-    {:ok, view, html} = live(build_conn(), "/")
+    {:ok, view, html} = live(build_conn(), "/dashboard")
     assert html =~ "Operations Dashboard"
     assert html =~ "MT-HTTP"
     assert html =~ "MT-RETRY"
@@ -651,7 +682,7 @@ defmodule SymphonyElixir.ExtensionsTest do
       snapshot_timeout_ms: 5
     )
 
-    {:ok, _view, html} = live(build_conn(), "/")
+    {:ok, _view, html} = live(build_conn(), "/dashboard")
     assert html =~ "Snapshot unavailable"
     assert html =~ "snapshot_unavailable"
   end
