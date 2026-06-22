@@ -1,6 +1,6 @@
 defmodule SymphonyElixirWeb.StaticAssetController do
   @moduledoc """
-  Serves the dashboard's embedded CSS and JavaScript assets.
+  Serves the embedded CSS and JavaScript assets for the web UI.
   """
 
   use Phoenix.Controller, formats: []
@@ -13,6 +13,9 @@ defmodule SymphonyElixirWeb.StaticAssetController do
 
   @spec favicon(Conn.t(), map()) :: Conn.t()
   def favicon(conn, _params), do: serve(conn, "/favicon.png")
+
+  @spec todo_js(Conn.t(), map()) :: Conn.t()
+  def todo_js(conn, _params), do: serve(conn, "/todo.js")
 
   @spec phoenix_html_js(Conn.t(), map()) :: Conn.t()
   def phoenix_html_js(conn, _params), do: serve(conn, "/vendor/phoenix_html/phoenix_html.js")
