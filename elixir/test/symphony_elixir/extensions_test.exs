@@ -560,6 +560,49 @@ defmodule SymphonyElixir.ExtensionsTest do
     assert live_view_js =~ "var LiveView = (() => {"
   end
 
+  test "blog website supports browsing, filtering, search, and article reading" do
+    orchestrator_name = Module.concat(__MODULE__, :BlogRouteOrchestrator)
+
+    start_supervised!({StaticOrchestrator, name: orchestrator_name, snapshot: static_snapshot()})
+    start_test_endpoint(orchestrator: orchestrator_name, snapshot_timeout_ms: 50)
+
+    {:ok, view, html} = live(build_conn(), "/blog")
+
+    assert html =~ "Fieldnote Ledger"
+    assert html =~ "Quiet Systems for a Noisy Morning"
+    assert html =~ "Recently published"
+    assert html =~ ~r|/blog-hero\.png\?v=[0-9a-f]{12}|
+
+    html = render_click(element(view, "button", "Travel"))
+    assert html =~ "Lisbon After the Rain"
+    refute html =~ "The Studio Desk Audit"
+
+    html = render_click(element(view, "button", "All"))
+    assert html =~ "The Studio Desk Audit"
+
+    html = render_change(element(view, "form[role=search]"), %{"query" => "studio"})
+    assert html =~ "The Studio Desk Audit"
+    refute html =~ "Lisbon After the Rain"
+
+    html = render_change(element(view, "form[role=search]"), %{"query" => "no-match"})
+    assert html =~ "No stories found"
+    assert html =~ "No stories match the current query."
+
+    {:ok, _article_view, article_html} = live(build_conn(), "/blog/studio-desk-audit")
+    assert article_html =~ "The Studio Desk Audit"
+    assert article_html =~ "Back to all stories"
+    assert article_html =~ "three-zone desk"
+    assert article_html =~ "Filed under"
+
+    assert {:error, {:live_redirect, %{to: "/blog"}}} = live(build_conn(), "/blog/missing-story")
+
+    assert html_response(get(build_conn(), "/"), 200) =~ "dashboard.css"
+
+    hero_conn = get(build_conn(), "/blog-hero.png")
+    assert response(hero_conn, 200) == File.read!("priv/static/blog-hero.png")
+    assert Plug.Conn.get_resp_header(hero_conn, "content-type") == ["image/png; charset=utf-8"]
+  end
+
   test "dashboard liveview renders and refreshes over pubsub" do
     orchestrator_name = Module.concat(__MODULE__, :DashboardOrchestrator)
     snapshot = static_snapshot()

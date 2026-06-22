@@ -10,6 +10,7 @@ defmodule SymphonyElixirWeb.Layouts do
     assigns =
       assigns
       |> assign(:csrf_token, Plug.CSRFProtection.get_csrf_token())
+      |> assign_new(:page_title, fn -> "Symphony Observability" end)
       |> assign(:dashboard_css_url, SymphonyElixirWeb.StaticAssets.dashboard_css_url())
       |> assign(:favicon_url, SymphonyElixirWeb.StaticAssets.favicon_url())
 
@@ -20,7 +21,7 @@ defmodule SymphonyElixirWeb.Layouts do
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="csrf-token" content={@csrf_token} />
-        <title>Symphony Observability</title>
+        <title><%= @page_title %></title>
         <link rel="icon" type="image/png" sizes="128x128" href={@favicon_url} />
         <script defer src="/vendor/phoenix_html/phoenix_html.js"></script>
         <script defer src="/vendor/phoenix/phoenix.js"></script>

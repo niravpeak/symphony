@@ -11,6 +11,9 @@ defmodule SymphonyElixirWeb.StaticAssetController do
   @spec dashboard_css(Conn.t(), map()) :: Conn.t()
   def dashboard_css(conn, _params), do: serve(conn, "/dashboard.css")
 
+  @spec blog_hero(Conn.t(), map()) :: Conn.t()
+  def blog_hero(conn, _params), do: serve(conn, "/blog-hero.png")
+
   @spec favicon(Conn.t(), map()) :: Conn.t()
   def favicon(conn, _params), do: serve(conn, "/favicon.png")
 
